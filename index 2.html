@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PingElite — Tennis de Table</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F8FA;
+    --bg2: #FFFFFF;
+    --text: #0D0F14;
+    --text2: #5A5F6B;
+    --text3: #9AA0AD;
+    --accent: #0066FF;
+    --accent2: #00E5A0;
+    --accent-light: #E6EFFE;
+    --border: #E4E7EE;
+    --radius: 14px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.06);
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 72px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    gap: 4px;
+  }
+  .sidebar-logo {
+    width: 42px; height: 42px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700; font-size: 18px; color: #fff;
+  }
+  .nav-btn {
+    width: 48px; height: 48px;
+    border: none; background: transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px;
+    color: var(--text3);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .nav-btn:hover { background: var(--bg); color: var(--text2); }
+  .nav-btn.active { background: var(--accent-light); color: var(--accent); }
+  .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-label { font-size: 9px; font-weight: 500; letter-spacing: 0.02em; }
+  .nav-btn .badge {
+    position: absolute; top: 6px; right: 6px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent2); border: 2px solid var(--bg2);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    margin-left: 72px;
+    flex: 1;
+    padding: 32px 40px;
+    max-width: 1100px;
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── PAGE HEADER ── */
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px; font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .page-header p { color: var(--text2); font-size: 14px; }
+
+  /* ── HERO (Ranking section) ── */
+  .hero {
+    background: linear-gradient(135deg, var(--accent) 0%, #0044BB 100%);
+    border-radius: 20px;
+    padding: 36px 36px 32px;
+    color: white;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border: 40px solid rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -60px; right: 80px;
+    width: 160px; height: 160px;
+    border: 30px solid rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .hero-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; margin-bottom: 8px; }
+  .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: 42px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+  .hero-sub { font-size: 14px; opacity: 0.75; }
+  .hero-stats { display: flex; gap: 24px; margin-top: 24px; }
+  .hero-stat { }
+  .hero-stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+  .hero-stat-lbl { font-size: 11px; opacity: 0.6; margin-top: 2px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .card-title { font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 16px; }
+
+  /* ── RANKING TABLE ── */
+  .rank-table { width: 100%; }
+  .rank-row {
+    display: flex; align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 14px;
+    transition: background 0.1s;
+    border-radius: 8px;
+    padding: 10px 8px;
+    cursor: default;
+  }
+  .rank-row:hover { background: var(--bg); }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-num {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px; font-weight: 600;
+    color: var(--text3);
+    width: 28px; text-align: center; flex-shrink: 0;
+  }
+  .rank-num.top { color: var(--accent); }
+  .rank-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+    background: var(--accent-light); color: var(--accent);
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .rank-info { flex: 1; }
+  .rank-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .rank-country { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .rank-pts {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; font-weight: 700; color: var(--text);
+    text-align: right;
+  }
+  .rank-pts span { font-size: 11px; color: var(--text3); font-weight: 400; }
+  .rank-change { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 6px; }
+  .rank-change.up { color: #16A34A; background: #DCFCE7; }
+  .rank-change.down { color: #DC2626; background: #FEE2E2; }
+  .rank-change.same { color: var(--text3); background: var(--bg); }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+  /* ── PREDICTIONS ── */
+  .match-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    transition: box-shadow 0.15s;
+  }
+  .match-card:hover { box-shadow: var(--shadow); }
+  .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .match-tournament { font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; }
+  .match-date { font-size: 11px; color: var(--text3); }
+  .match-players { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .match-player { flex: 1; text-align: center; }
+  .match-player-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .match-player-country { font-size: 11px; color: var(--text3); }
+  .match-vs { font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700; color: var(--text3); flex-shrink: 0; }
+  .match-btns { display: flex; gap: 8px; }
+  .match-btn {
+    flex: 1; padding: 8px 10px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text2);
+    font-family: 'Inter', sans-serif;
+  }
+  .match-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .match-btn.selected { border-color: var(--accent); color: #fff; background: var(--accent); }
+  .match-btn.draw { font-size: 11px; }
+  .match-status { margin-top: 8px; text-align: center; font-size: 11px; color: var(--text3); height: 16px; }
+
+  /* ── LEADERBOARD ── */
+  .lb-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 8px;
+    border-radius: 8px;
+    transition: background 0.1s;
+  }
+  .lb-row:hover { background: var(--bg); }
+  .lb-podium {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  .lb-podium.p1 { background: #FEF3C7; color: #92400E; }
+  .lb-podium.p2 { background: #F1F5F9; color: #475569; }
+  .lb-podium.p3 { background: #FEF3C7; color: #92400E; filter: brightness(0.88); }
+  .lb-podium.other { background: var(--bg); color: var(--text3); font-size: 11px; }
+  .lb-name { flex: 1; font-size: 14px; font-weight: 500; }
+  .lb-score { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: var(--accent); }
+  .lb-correct { font-size: 11px; color: var(--text3); text-align: right; }
+
+  /* ── SHOP ── */
+  .product-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: box-shadow 0.15s, transform 0.15s;
+    cursor: pointer;
+  }
+  .product-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .product-img {
+    width: 100%; aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    position: relative;
+  }
+  .product-badge {
+    position: absolute; top: 10px; left: 10px;
+    font-size: 10px; font-weight: 700; color: #fff;
+    background: var(--accent); padding: 3px 8px; border-radius: 6px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .product-info { padding: 14px 16px; }
+  .product-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .product-desc { font-size: 12px; color: var(--text3); margin-bottom: 12px; line-height: 1.5; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+  .product-price span { font-size: 12px; color: var(--text3); font-weight: 400; font-family: 'Inter', sans-serif; }
+  .btn-add {
+    background: var(--accent);
+    color: white;
+    border: none; border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-add:hover { background: #0055DD; }
+
+  /* ── INSTAGRAM ── */
+  .insta-card {
+    background: linear-gradient(135deg, #833AB4, #FD1D1D, #FCAF45);
+    border-radius: 20px; padding: 36px;
+    color: white; text-align: center;
+  }
+  .insta-icon { font-size: 48px; margin-bottom: 12px; }
+  .insta-handle {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px; font-weight: 700; margin-bottom: 8px;
+  }
+  .insta-desc { font-size: 14px; opacity: 0.85; margin-bottom: 24px; line-height: 1.6; }
+  .insta-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; color: #833AB4;
+    padding: 12px 28px; border-radius: 50px;
+    font-weight: 700; font-size: 14px;
+    text-decoration: none; transition: opacity 0.15s;
+  }
+  .insta-btn:hover { opacity: 0.9; }
+  .insta-stats { display: flex; justify-content: center; gap: 32px; margin-top: 28px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,0.2); }
+  .insta-stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+  .insta-stat-lbl { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--bg); padding: 4px; border-radius: 10px; }
+  .tab {
+    flex: 1; padding: 8px 12px;
+    border: none; background: transparent; border-radius: 8px;
+    font-size: 13px; font-weight: 500; cursor: pointer;
+    color: var(--text2); font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+  .tab.active { background: var(--bg2); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--text); color: white;
+    padding: 12px 20px; border-radius: 10px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 999; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .main { padding: 20px 16px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .hero-title { font-size: 30px; }
+    .sidebar { width: 56px; }
+    .main { margin-left: 56px; }
+  }
+
+  /* ── ADD PREDICTION FORM ── */
+  .add-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: white;
+    border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .add-btn:hover { background: #0055DD; }
+
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 500; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--bg2);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%; max-width: 400px;
+    transform: scale(0.95); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .field input {
+    width: 100%; padding: 10px 12px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 14px; font-family: 'Inter', sans-serif; color: var(--text);
+    background: var(--bg2); outline: none; transition: border-color 0.15s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+  .btn-cancel {
+    flex: 1; padding: 10px;
+    border: 1.5px solid var(--border); background: transparent;
+    border-radius: 8px; font-size: 13px; font-weight: 600;
+    cursor: pointer; color: var(--text2); font-family: 'Inter', sans-serif;
+  }
+  .btn-submit {
+    flex: 2; padding: 10px;
+    background: var(--accent); color: white;
+    border: none; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+
+  /* ── LIVE TAG ── */
+  .live-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #FEE2E2; color: #DC2626;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+    padding: 3px 8px; border-radius: 6px; text-transform: uppercase;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #DC2626; animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" role="navigation" aria-label="Navigation principale">
+  <div class="sidebar-logo" aria-label="PingElite">🏓</div>
+
+  <button class="nav-btn active" onclick="showSection('ranking', this)" aria-label="Classement">
+    <svg viewBox="0 0 24 24"><polyline points="18 20 18 10"/><polyline points="12 20 12 4"/><polyline points="6 20 6 14"/></svg>
+    <span class="nav-label">Top</span>
+  </button>
+
+  <button class="nav-btn" onclick="showSection('predictions', this)" aria-label="Pronostics">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+    <span class="nav-label">Pronos</span>
+    <span class="badge"></span>
+  </button>
+
+  <button class="nav-btn" onclick="showSection('leaderboard', this)" aria-label="Classement pronostics">
+    <svg viewBox="0 0 24 24"><path d="M8 21V8m8 13V3M4 21v-4m16 4v-8"/></svg>
+    <span class="nav-label">Classem.</span>
+  </button>
+
+  <button class="nav-btn" onclick="showSection('shop', this)" aria-label="Boutique">
+    <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    <span class="nav-label">Shop</span>
+  </button>
+
+  <button class="nav-btn" onclick="showSection('instagram', this)" aria-label="Instagram">
+    <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+    <span class="nav-label">Insta</span>
+  </button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- ══ RANKING ══ -->
+  <section id="ranking" class="section active">
+    <div class="page-header">
+      <h1>Classement mondial</h1>
+      <p>Classement ITTF — mis à jour chaque semaine</p>
+    </div>
+
+    <div class="hero">
+      <div class="hero-label">N°1 Mondial</div>
+      <div class="hero-title">Wang Chuqin</div>
+      <div class="hero-sub">🇨🇳 Chine · 10 677 pts ITTF</div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-val">10 677</div><div class="hero-stat-lbl">Points ITTF</div></div>
+        <div class="hero-stat"><div class="hero-stat-val">Doha 2025</div><div class="hero-stat-lbl">Champion du monde</div></div>
+        <div class="hero-stat"><div class="hero-stat-val">#1</div><div class="hero-stat-lbl">Depuis fév. 2025</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Top 10 mondial — Hommes · Juin 2026</div>
+      <div class="rank-table">
+        <div class="rank-row">
+          <div class="rank-num top">1</div>
+          <div class="rank-avatar">WC</div>
+          <div class="rank-info"><div class="rank-name">Wang Chuqin</div><div class="rank-country">🇨🇳 Chine</div></div>
+          <div><div class="rank-pts">10 677 <span>pts</span></div></div>
+          <div class="rank-change same">—</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num top">2</div>
+          <div class="rank-avatar" style="background:#FFF0E6;color:#C05010;">TH</div>
+          <div class="rank-info"><div class="rank-name">Tomokazu Harimoto</div><div class="rank-country">🇯🇵 Japon</div></div>
+          <div><div class="rank-pts">6 333 <span>pts</span></div></div>
+          <div class="rank-change up">+1</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num top">3</div>
+          <div class="rank-avatar" style="background:#E6EFFE;color:#0066FF;">TM</div>
+          <div class="rank-info"><div class="rank-name">Truls Möregårdh</div><div class="rank-country">🇸🇪 Suède</div></div>
+          <div><div class="rank-pts">6 255 <span>pts</span></div></div>
+          <div class="rank-change same">—</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">4</div>
+          <div class="rank-avatar" style="background:#E6FFF5;color:#0D9068;">FL</div>
+          <div class="rank-info"><div class="rank-name">Félix Lebrun</div><div class="rank-country">🇫🇷 France</div></div>
+          <div><div class="rank-pts">5 699 <span>pts</span></div></div>
+          <div class="rank-change same">—</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">5</div>
+          <div class="rank-avatar" style="background:#FEF0F0;color:#B02020;">LS</div>
+          <div class="rank-info"><div class="rank-name">Lin Shidong</div><div class="rank-country">🇨🇳 Chine</div></div>
+          <div><div class="rank-pts">5 182 <span>pts</span></div></div>
+          <div class="rank-change down">-4</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">6</div>
+          <div class="rank-avatar" style="background:#FFF0E6;color:#C05010;">SM</div>
+          <div class="rank-info"><div class="rank-name">Sora Matsushima</div><div class="rank-country">🇯🇵 Japon</div></div>
+          <div><div class="rank-pts">4 598 <span>pts</span></div></div>
+          <div class="rank-change up">+2</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">7</div>
+          <div class="rank-avatar" style="background:#F0E6FF;color:#6030B0;">LY</div>
+          <div class="rank-info"><div class="rank-name">Lin Yun-ju</div><div class="rank-country">🇹🇼 Taipei chinois</div></div>
+          <div><div class="rank-pts">4 580 <span>pts</span></div></div>
+          <div class="rank-change same">—</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">8</div>
+          <div class="rank-avatar" style="background:#E6FFF5;color:#0D9068;">HC</div>
+          <div class="rank-info"><div class="rank-name">Hugo Calderano</div><div class="rank-country">🇧🇷 Brésil</div></div>
+          <div><div class="rank-pts">4 210 <span>pts</span></div></div>
+          <div class="rank-change down">-4</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">9</div>
+          <div class="rank-avatar" style="background:#FEF3C7;color:#92400E;">JW</div>
+          <div class="rank-info"><div class="rank-name">Jang Woo-jin</div><div class="rank-country">🇰🇷 Corée du Sud</div></div>
+          <div><div class="rank-pts">2 796 <span>pts</span></div></div>
+          <div class="rank-change up">+1</div>
+        </div>
+        <div class="rank-row">
+          <div class="rank-num">10</div>
+          <div class="rank-avatar" style="background:#F1F5F9;color:#475569;">DQ</div>
+          <div class="rank-info"><div class="rank-name">Dang Qiu</div><div class="rank-country">🇩🇪 Allemagne</div></div>
+          <div><div class="rank-pts">2 793 <span>pts</span></div></div>
+          <div class="rank-change same">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ PREDICTIONS ══ -->
+  <section id="predictions" class="section">
+    <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1>Pronostics</h1>
+        <p>Fais tes pronostics avant le début des matchs</p>
+      </div>
+      <button class="add-btn" onclick="openModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Ajouter un match
+      </button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="filterMatches('upcoming', this)">À venir</button>
+      <button class="tab" onclick="filterMatches('live', this)">En cours</button>
+      <button class="tab" onclick="filterMatches('done', this)">Terminés</button>
+    </div>
+
+    <div id="matches-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:14px;"></div>
+  </section>
+
+  <!-- ══ LEADERBOARD ══ -->
+  <section id="leaderboard" class="section">
+    <div class="page-header">
+      <h1>Classement des pronostics</h1>
+      <p>Les meilleurs pronostiqueurs de la communauté</p>
+    </div>
+
+    <div class="grid2" style="margin-bottom:16px;">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:32px;margin-bottom:6px;">🥇</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:2px;" id="lb-first-name">Thomas R.</div>
+        <div style="font-size:13px;color:var(--text3);">Leader du classement</div>
+        <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--accent);margin-top:10px;" id="lb-first-pts">340 pts</div>
+      </div>
+      <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Participants</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;" id="lb-total-count">12</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Matchs joués</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;">8</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Meilleur taux</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--accent);">75%</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px;">Points max</div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;">340</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div class="card-title" style="margin-bottom:0;">Classement général</div>
+        <button class="add-btn" onclick="openLbModal()" style="font-size:12px;padding:6px 12px;">+ Ajouter joueur</button>
+      </div>
+      <div id="leaderboard-list"></div>
+    </div>
+  </section>
+
+  <!-- ══ SHOP ══ -->
+  <section id="shop" class="section">
+    <div class="page-header">
+      <h1>Boutique</h1>
+      <p>Maillots et équipements officiels PingElite</p>
+    </div>
+
+    <div class="grid3" id="shop-grid">
+      <!-- injected by JS -->
+    </div>
+  </section>
+
+  <!-- ══ INSTAGRAM ══ -->
+  <section id="instagram" class="section">
+    <div class="page-header">
+      <h1>Instagram</h1>
+      <p>Rejoins notre communauté sur les réseaux</p>
+    </div>
+
+    <div class="insta-card">
+      <div class="insta-icon">📸</div>
+      <div class="insta-handle">@PingElite</div>
+      <div class="insta-desc">Rejoins notre communauté de passionnés de tennis de table.<br>Highlights, coulisses des compétitions, tips et plus encore.</div>
+      <a href="https://www.instagram.com/pingelite" class="insta-btn" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/></svg>
+        Voir le profil Instagram
+      </a>
+      <div class="insta-stats">
+        <div><div class="insta-stat-val">4 800</div><div class="insta-stat-lbl">Abonnés</div></div>
+        <div><div class="insta-stat-val">312</div><div class="insta-stat-lbl">Publications</div></div>
+        <div><div class="insta-stat-val">8.4%</div><div class="insta-stat-lbl">Engagement</div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;" class="card">
+      <div class="card-title">Dernier post</div>
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="width:60px;height:60px;border-radius:10px;background:linear-gradient(135deg,#833AB4,#FD1D1D,#FCAF45);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px;">🏆</div>
+        <div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px;">WTT Champions Frankfurt 2025 — Résumé</div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.6;">Un tournoi incroyable ! Fan Zhendong remporte le titre devant Wang Chuqin dans un duel 100% chinois. Les frères Lebrun ont brillé en demi-finale. 🏓🔥</div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text3);">Il y a 2 jours · 847 ❤️</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- MODAL ADD MATCH -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-title" id="modal-heading">Ajouter un match</div>
+    <div class="field"><label>Joueur 1</label><input type="text" id="m-p1" placeholder="ex : Fan Zhendong"></div>
+    <div class="field"><label>Joueur 2</label><input type="text" id="m-p2" placeholder="ex : Wang Chuqin"></div>
+    <div class="field"><label>Tournoi</label><input type="text" id="m-tournament" placeholder="ex : WTT Frankfurt"></div>
+    <div class="field"><label>Date</label><input type="date" id="m-date"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-submit" onclick="addMatch()">Ajouter le match</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADD LB PLAYER -->
+<div class="modal-overlay" id="lb-modal-overlay" onclick="closeLbModalOutside(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lb-modal-heading">
+    <div class="modal-title" id="lb-modal-heading">Ajouter un joueur</div>
+    <div class="field"><label>Nom du joueur</label><input type="text" id="lb-name" placeholder="ex : Marie D."></div>
+    <div class="field"><label>Points</label><input type="number" id="lb-pts" placeholder="0" min="0"></div>
+    <div class="field"><label>Pronostics corrects</label><input type="number" id="lb-correct" placeholder="0" min="0"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeLbModal()">Annuler</button>
+      <button class="btn-submit" onclick="addLbPlayer()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="alert" aria-live="polite"></div>
+
+<script>
+// ── DATA ──
+let matches = [
+  { id:1, p1:'Fan Zhendong', p2:'Wang Chuqin', tournament:'WTT Frankfurt', date:'2025-06-15', status:'upcoming', pick:null },
+  { id:2, p1:'Alexis Lebrun', p2:'Félix Lebrun', tournament:'WTT Frankfurt', date:'2025-06-15', status:'live', pick:null },
+  { id:3, p1:'Truls Möregårdh', p2:'Lim Jong-hoon', tournament:'WTT Frankfurt', date:'2025-06-14', status:'done', pick:'p1', result:'p1' },
+  { id:4, p1:'Hugo Calderano', p2:'Ömer Assar', tournament:'WTT Frankfurt', date:'2025-06-14', status:'done', pick:'p2', result:'p1' },
+  { id:5, p1:'Tomokazu Harimoto', p2:'Xue Fei', tournament:'WTT Frankfurt', date:'2025-06-16', status:'upcoming', pick:null },
+];
+
+let leaderboard = [
+  { name:'Thomas R.', pts:340, correct:6 },
+  { name:'Sarah K.', pts:290, correct:5 },
+  { name:'Marc D.', pts:250, correct:4 },
+  { name:'Julie P.', pts:210, correct:4 },
+  { name:'Kevin L.', pts:180, correct:3 },
+  { name:'Emma B.', pts:160, correct:3 },
+  { name:'Nadia C.', pts:140, correct:2 },
+  { name:'Hugo T.', pts:110, correct:2 },
+];
+
+const products = [
+  { name:'Maillot Compétition Pro', desc:'Tissu technique respirant, coupe ajustée. Tailles S à XL.', price:39.90, emoji:'👕', badge:'Best-seller', color:'#E6EFFE' },
+  { name:'Maillot Training Elite', desc:'Pour l\'entraînement quotidien. Ultra-léger et résistant.', price:29.90, emoji:'🧥', badge:'Nouveau', color:'#E6FFF5' },
+  { name:'Maillot Édition Limitée', desc:'Design exclusif PingElite en collaboration avec les Lebrun.', price:59.90, emoji:'⭐', badge:'Limité', color:'#FFF0E6' },
+  { name:'Pack Duo Training', desc:'2 maillots Training à prix réduit. Idéal pour les clubs.', price:49.90, emoji:'🎽', badge:'-20%', color:'#F0E6FF' },
+  { name:'Maillot Junior', desc:'Spécialement conçu pour les jeunes joueurs de 6 à 14 ans.', price:24.90, emoji:'🏓', badge:null, color:'#FEF0F0' },
+  { name:'Maillot Femme Pro', desc:'Coupe féminine, même technologie que la version compétition.', price:39.90, emoji:'👗', badge:null, color:'#FFF5E6' },
+];
+
+// ── NAV ──
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'predictions') renderMatches('upcoming');
+  if (id === 'leaderboard') renderLeaderboard();
+  if (id === 'shop') renderShop();
+}
+
+// ── MATCHES ──
+let currentFilter = 'upcoming';
+function filterMatches(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMatches(f);
+}
+
+function renderMatches(filter) {
+  const grid = document.getElementById('matches-grid');
+  const filtered = matches.filter(m => m.status === filter);
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="color:var(--text3);font-size:14px;padding:20px 0;">Aucun match dans cette catégorie.</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(m => {
+    const done = m.status === 'done';
+    const live = m.status === 'live';
+    const p1Correct = done && m.result === 'p1' && m.pick === 'p1';
+    const p2Correct = done && m.result === 'p2' && m.pick === 'p2';
+    const wrong = done && m.pick && !p1Correct && !p2Correct;
+    const liveTag = live ? `<span class="live-tag"><span class="live-dot"></span>Live</span>` : '';
+    const statusMsg = done && m.pick
+      ? (p1Correct || p2Correct ? '✅ Bon pronostic ! +30 pts' : '❌ Mauvais pronostic')
+      : done && !m.pick ? '— Pas de pronostic' : '';
+    return `
+    <div class="match-card">
+      <div class="match-header">
+        <span class="match-tournament">${m.tournament} ${liveTag}</span>
+        <span class="match-date">${formatDate(m.date)}</span>
+      </div>
+      <div class="match-players">
+        <div class="match-player">
+          <div class="match-player-name">${m.p1}</div>
+          <div class="match-player-country">Joueur 1</div>
+        </div>
+        <div class="match-vs">vs</div>
+        <div class="match-player">
+          <div class="match-player-name">${m.p2}</div>
+          <div class="match-player-country">Joueur 2</div>
+        </div>
+      </div>
+      <div class="match-btns">
+        <button class="match-btn${m.pick==='p1' ? ' selected' : ''}" onclick="setPick(${m.id},'p1')" ${done?'disabled':''}>
+          ${done && m.result==='p1' ? '🏆 ' : ''}${m.p1.split(' ').slice(-1)[0]}
+        </button>
+        <button class="match-btn${m.pick==='p2' ? ' selected' : ''}" onclick="setPick(${m.id},'p2')" ${done?'disabled':''}>
+          ${done && m.result==='p2' ? '🏆 ' : ''}${m.p2.split(' ').slice(-1)[0]}
+        </button>
+      </div>
+      <div class="match-status">${statusMsg}</div>
+    </div>`;
+  }).join('');
+}
+
+function setPick(id, pick) {
+  const m = matches.find(m => m.id === id);
+  if (!m || m.status === 'done') return;
+  m.pick = pick;
+  renderMatches(currentFilter);
+  showToast(`Pronostic enregistré : ${pick === 'p1' ? m.p1 : m.p2} 🎯`);
+}
+
+function formatDate(d) {
+  const dt = new Date(d);
+  return dt.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+}
+
+// ── MODAL MATCH ──
+function openModal() { document.getElementById('modal-overlay').classList.add('open'); }
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal-overlay') closeModal(); }
+
+function addMatch() {
+  const p1 = document.getElementById('m-p1').value.trim();
+  const p2 = document.getElementById('m-p2').value.trim();
+  const tournament = document.getElementById('m-tournament').value.trim();
+  const date = document.getElementById('m-date').value;
+  if (!p1 || !p2 || !tournament || !date) { showToast('Remplis tous les champs !'); return; }
+  matches.unshift({ id: Date.now(), p1, p2, tournament, date, status:'upcoming', pick:null });
+  closeModal();
+  document.getElementById('m-p1').value = '';
+  document.getElementById('m-p2').value = '';
+  document.getElementById('m-tournament').value = '';
+  document.getElementById('m-date').value = '';
+  renderMatches('upcoming');
+  showToast('Match ajouté ! 🏓');
+}
+
+// ── LEADERBOARD ──
+function renderLeaderboard() {
+  const sorted = [...leaderboard].sort((a, b) => b.pts - a.pts);
+  const list = document.getElementById('leaderboard-list');
+  if (sorted.length) {
+    document.getElementById('lb-first-name').textContent = sorted[0].name;
+    document.getElementById('lb-first-pts').textContent = sorted[0].pts + ' pts';
+    document.getElementById('lb-total-count').textContent = sorted.length;
+  }
+  list.innerHTML = sorted.map((p, i) => {
+    const medal = ['p1','p2','p3'];
+    const medalClass = i < 3 ? medal[i] : 'other';
+    const rankLabel = i < 3 ? ['🥇','🥈','🥉'][i] : (i + 1);
+    return `
+    <div class="lb-row">
+      <div class="lb-podium ${medalClass}">${rankLabel}</div>
+      <div class="lb-name">${p.name}</div>
+      <div class="lb-correct">${p.correct} corrects</div>
+      <div class="lb-score">${p.pts} pts</div>
+    </div>`;
+  }).join('');
+}
+
+function openLbModal() { document.getElementById('lb-modal-overlay').classList.add('open'); }
+function closeLbModal() { document.getElementById('lb-modal-overlay').classList.remove('open'); }
+function closeLbModalOutside(e) { if (e.target.id === 'lb-modal-overlay') closeLbModal(); }
+
+function addLbPlayer() {
+  const name = document.getElementById('lb-name').value.trim();
+  const pts = parseInt(document.getElementById('lb-pts').value) || 0;
+  const correct = parseInt(document.getElementById('lb-correct').value) || 0;
+  if (!name) { showToast('Entre un nom !'); return; }
+  leaderboard.push({ name, pts, correct });
+  closeLbModal();
+  document.getElementById('lb-name').value = '';
+  document.getElementById('lb-pts').value = '';
+  document.getElementById('lb-correct').value = '';
+  renderLeaderboard();
+  showToast(`${name} ajouté au classement ! 🏆`);
+}
+
+// ── SHOP ──
+function renderShop() {
+  document.getElementById('shop-grid').innerHTML = products.map((p, i) => `
+  <div class="product-card" onclick="addToCart('${p.name}')">
+    <div class="product-img" style="background:${p.color};">
+      ${p.badge ? `<span class="product-badge">${p.badge}</span>` : ''}
+      <span>${p.emoji}</span>
+    </div>
+    <div class="product-info">
+      <div class="product-name">${p.name}</div>
+      <div class="product-desc">${p.desc}</div>
+      <div class="product-footer">
+        <div class="product-price">${p.price.toFixed(2)} € <span>TTC</span></div>
+        <button class="btn-add" onclick="event.stopPropagation();addToCart('${p.name}')">Ajouter</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+function addToCart(name) {
+  showToast(`${name} ajouté au panier 🛍️`);
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+renderMatches('upcoming');
+renderShop();
+renderLeaderboard();
+</script>
+</body>
+</html>
